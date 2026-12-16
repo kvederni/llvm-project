@@ -449,4 +449,23 @@ TEST(NVVMIntrinsicUtilsTest, TMAReductionOpNames) {
     EXPECT_EQ(nvvm::getTMAReductionOp(Name), std::nullopt);
 }
 
+TEST(NVVMIntrinsicUtilsTest, MemScopeNames) {
+  using nvvm::MemScope;
+  EXPECT_EQ(nvvm::getMemScopeName(MemScope::CTA), "cta");
+  EXPECT_EQ(nvvm::getMemScopeName(MemScope::CLUSTER), "cluster");
+  EXPECT_EQ(nvvm::getMemScopeName(MemScope::GPU), "gpu");
+  EXPECT_EQ(nvvm::getMemScopeName(MemScope::SYS), "sys");
+}
+
+TEST(NVVMIntrinsicUtilsTest, RoundingModeNames) {
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::TowardZero), "rz");
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::NearestTiesToEven), "rn");
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::TowardPositive), "rp");
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::TowardNegative), "rm");
+  // Modes that the `rnd` immediate does not accept have no spelling.
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::NearestTiesToAway), "");
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::Dynamic), "");
+  EXPECT_EQ(nvvm::GetRoundingModeName(RoundingMode::Invalid), "");
+}
+
 } // end namespace

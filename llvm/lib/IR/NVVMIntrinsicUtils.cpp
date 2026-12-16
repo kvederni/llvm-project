@@ -34,10 +34,22 @@ struct TMAReductionOpInfo {
   uint64_t Value;
   StringTable::Offset AsmName;
 };
+
+struct MemScopeInfo {
+  uint64_t Value;
+  StringTable::Offset AsmName;
+};
+
+struct FPRoundingModeInfo {
+  uint64_t Value;
+  StringTable::Offset AsmName;
+};
 } // namespace
 
 namespace llvm::nvvm {
 #define GET_TMAReductionOpTable_IMPL
+#define GET_MemScopeTable_IMPL
+#define GET_FPRoundingModeTable_IMPL
 #include "llvm/IR/NVVMEnums.inc"
 } // namespace llvm::nvvm
 
@@ -53,6 +65,20 @@ std::optional<TMAReductionOp> nvvm::getTMAReductionOp(StringRef Name) {
   if (!Info || getTMAReductionOpInfoStr(Info->AsmName) != Name)
     return std::nullopt;
   return static_cast<TMAReductionOp>(Info->Value);
+}
+
+StringRef nvvm::getMemScopeName(MemScope Scope) {
+  const auto *Info = lookupMemScope(static_cast<uint64_t>(Scope));
+  if (!Info)
+    llvm_unreachable("invalid memory scope");
+  return getMemScopeInfoStr(Info->AsmName);
+}
+
+StringRef nvvm::GetRoundingModeName(APFloat::roundingMode RM) {
+  // The table is keyed by llvm::RoundingMode values. Negative values such as
+  // RoundingMode::Invalid become large keys that the lookup rejects.
+  const auto *Info = lookupFPRoundingMode(static_cast<uint64_t>(RM));
+  return Info ? getFPRoundingModeInfoStr(Info->AsmName) : StringRef();
 }
 
 void nvvm::printEvictPolicyType(raw_ostream &OS, const Constant *ImmArgVal) {
@@ -115,12 +141,14 @@ void nvvm::printCompareAndSetOp(raw_ostream &OS, const Constant *ImmArgVal) {
 
 void nvvm::printMemScope(raw_ostream &OS, const Constant *ImmArgVal) {
   const auto *CI = dyn_cast<ConstantInt>(ImmArgVal);
-  if (!CI || CI->getZExtValue() > static_cast<uint64_t>(MemScope::SYS)) {
+  const auto *Info =
+      CI ? lookupMemScope(CI->getValue().getLimitedValue()) : nullptr;
+  if (!Info) {
     OS << "Unknown memory scope";
     return;
   }
 
-  OS << getMemScopeName(static_cast<MemScope>(CI->getZExtValue()));
+  OS << getMemScopeInfoStr(Info->AsmName);
 }
 
 void nvvm::printTcgen05MMAKind(raw_ostream &OS, const Constant *ImmArgVal) {

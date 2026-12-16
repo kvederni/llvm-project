@@ -1502,10 +1502,10 @@ class NVVM_TMA_VALIDATE_PATTERN_ARGPROP<int argNo> {
 }
 
 // Helper that emits the intrinsic-property set for the `flag_scope` immediate
-// argument. The allowed values are: cta, cluster, gpu, sys. i.e. [0, 4).
+// argument. The allowed values are CTA..SYS.
 class NVVM_MEM_SCOPE_ARGPROP<int argNo> {
   list<IntrinsicProperty> Prop = [
-    Range<ArgIndex<argNo>, 0, 4>,
+    Range<ArgIndex<argNo>, NVVMMemScopeCTA.Value, !add(NVVMMemScopeSys.Value, 1)>,
     ArgInfo<ArgIndex<argNo>, [ArgName<"flag_scope">,
                               ImmArgPrinter<"printMemScope">]>
   ];
@@ -1705,7 +1705,9 @@ let TargetPrefix = "nvvm" in {
                                    [LLVMMatchType<0>, LLVMMatchType<0>],
                                    [llvm_i32_ty], // rnd
                       [IntrNoMem, IntrSpeculatable, Commutative,
-                       IntrNoCreateUndefOrPoison, Range<ArgIndex<2>, 0, 4>,
+                       IntrNoCreateUndefOrPoison,
+                       // Allowed values are RZ..RM.
+                       Range<ArgIndex<2>, NVVMFPRoundingModeRZ.Value, !add(NVVMFPRoundingModeRM.Value, 1)>,
                        ArgInfo<ArgIndex<2>,
                                [ArgName<"rnd">,
                                 ImmArgPrinter<"printFPRoundingMode">]>]>;
@@ -1837,7 +1839,8 @@ let TargetPrefix = "nvvm" in {
                       [LLVMMatchType<0>, LLVMMatchType<0>,
                        LLVMMatchType<0>, llvm_i32_ty],
                       [Commutative, ImmArg<ArgIndex<3>>,
-                       Range<ArgIndex<3>, 0, 4>,
+                       // Allowed values are RZ..RM.
+                       Range<ArgIndex<3>, NVVMFPRoundingModeRZ.Value, !add(NVVMFPRoundingModeRM.Value, 1)>,
                        ArgInfo<ArgIndex<3>,
                                [ArgName<"rnd">,
                                 ImmArgPrinter<"printFPRoundingMode">]>]>;
@@ -1906,7 +1909,8 @@ let TargetPrefix = "nvvm" in {
 
   let IntrProperties = [IntrNoMem, IntrSpeculatable, Commutative,
                         IntrNoCreateUndefOrPoison, ImmArg<ArgIndex<2>>,
-                        Range<ArgIndex<2>, 0, 4>,
+                        // Allowed values are RZ..RM.
+                        Range<ArgIndex<2>, NVVMFPRoundingModeRZ.Value, !add(NVVMFPRoundingModeRM.Value, 1)>,
                         ArgInfo<ArgIndex<2>,
                                 [ArgName<"rnd">,
                                  ImmArgPrinter<"printFPRoundingMode">]>] in

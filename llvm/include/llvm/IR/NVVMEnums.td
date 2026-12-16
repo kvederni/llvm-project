@@ -42,6 +42,25 @@ assert !empty(!listremove(!range(!size(NVVMTMAReductionOps)),
                           !foreach(op, NVVMTMAReductionOps, op.Value))),
        "TMA reduction encodings must be unique and contiguous from zero";
 
+// Scope of the memory ordering semantics.
+class NVVMMemScopeCase<string name, int value> : NVVMEnumCase<name, value>;
+
+def NVVMMemScopeCTA     : NVVMMemScopeCase<"CTA",     0>;
+def NVVMMemScopeCluster : NVVMMemScopeCase<"CLUSTER", 1>;
+def NVVMMemScopeGPU     : NVVMMemScopeCase<"GPU",     2>;
+def NVVMMemScopeSys     : NVVMMemScopeCase<"SYS",     3>;
+
+defvar NVVMMemScopes = !sort(scope, !instances<NVVMMemScopeCase>(), scope.Value);
+
+// Rounding modes of the `rnd` immediate of NVVM floating-point intrinsics.
+// The values are llvm::RoundingMode's, so there is no separate C++ enum.
+class NVVMFPRoundingModeCase<string name, int value> : NVVMEnumCase<name, value>;
+
+def NVVMFPRoundingModeRZ : NVVMFPRoundingModeCase<"RZ", 0>; // TowardZero
+def NVVMFPRoundingModeRN : NVVMFPRoundingModeCase<"RN", 1>; // NearestTiesToEven
+def NVVMFPRoundingModeRP : NVVMFPRoundingModeCase<"RP", 2>; // TowardPositive
+def NVVMFPRoundingModeRM : NVVMFPRoundingModeCase<"RM", 3>; // TowardNegative
+
 // C++ generation declarations. LLVM_ENUMS_GEN is defined only by the
 // llvm_enums_gen run that generates NVVMEnums.inc. Backends that run
 // -gen-searchable-tables over IntrinsicsNVVM.td must not see them, and MLIR
@@ -69,6 +88,30 @@ def TMAReductionOpTable : GenericTable {
 def lookupTMAReductionOpByAsmName : SearchIndex {
   let Table = TMAReductionOpTable;
   let Key = ["AsmName"];
+}
+
+def MemScope : GenericEnum {
+  let FilterClass = "NVVMMemScopeCase";
+  let NameField = "Name";
+  let ValueField = "Value";
+  let UnderlyingType = "uint8_t";
+  let Scoped = true;
+}
+
+def MemScopeTable : GenericTable {
+  let FilterClass = "NVVMMemScopeCase";
+  let CppTypeName = "MemScopeInfo";
+  let Fields = ["Value", "AsmName"];
+  let PrimaryKey = ["Value"];
+  let PrimaryKeyName = "lookupMemScope";
+}
+
+def FPRoundingModeTable : GenericTable {
+  let FilterClass = "NVVMFPRoundingModeCase";
+  let CppTypeName = "FPRoundingModeInfo";
+  let Fields = ["Value", "AsmName"];
+  let PrimaryKey = ["Value"];
+  let PrimaryKeyName = "lookupFPRoundingMode";
 }
 
 #endif // LLVM_ENUMS_GEN

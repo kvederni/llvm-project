@@ -118,4 +118,23 @@ TEST(ComputeTargetABI, ReportsInvalidExplicitABI) {
             "'l64pc128d' ABI is only supported for RVY targets");
 }
 
+TEST(RISCVBaseInfo, FPRoundingModes) {
+  using namespace RISCVFPRndMode;
+  const struct {
+    RISCVFPRndMode::RoundingMode Mode;
+    StringRef Name;
+  } Cases[] = {{RNE, "rne"}, {RTZ, "rtz"}, {RDN, "rdn"},
+               {RUP, "rup"}, {RMM, "rmm"}, {DYN, "dyn"}};
+  for (const auto &Case : Cases) {
+    EXPECT_EQ(roundingModeToString(Case.Mode), Case.Name);
+    EXPECT_EQ(stringToRoundingMode(Case.Name), Case.Mode);
+    EXPECT_TRUE(isValidRoundingMode(Case.Mode));
+  }
+
+  for (unsigned Mode : {5u, 6u, unsigned(Invalid), ~0u})
+    EXPECT_FALSE(isValidRoundingMode(Mode));
+  for (StringRef Name : {"", "RNE", "Rne", "rne ", "invalid"})
+    EXPECT_EQ(stringToRoundingMode(Name), Invalid);
+}
+
 } // namespace

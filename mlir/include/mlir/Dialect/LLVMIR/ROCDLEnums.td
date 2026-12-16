@@ -9,6 +9,7 @@
 #ifndef ROCDLIR_ENUMS
 #define ROCDLIR_ENUMS
 
+include "llvm/IR/AMDGPUEnums.td"
 include "mlir/IR/EnumAttr.td"
 
 //===----------------------------------------------------------------------===//
@@ -75,15 +76,11 @@ def ROCDL_MFMANegModifier : ROCDL_I32BitEnum<"MFMANegModifier",
   let printBitEnumQuoted = 0;
 }
 
+// The cases and their values are shared with the AMDGPU backend.
 def ROCDL_MatrixFormat : ROCDL_I32Enum<"MatrixFormat",
     "matrix operand formats selected by scaled MFMA/WMMA format fields",
-    [
-      I32EnumCase<"fp8_e4m3", 0>,
-      I32EnumCase<"fp8_e5m2", 1>,
-      I32EnumCase<"fp6_e2m3", 2>,
-      I32EnumCase<"fp6_e3m2", 3>,
-      I32EnumCase<"fp4_e2m1", 4>
-    ]>;
+    !foreach(format, AMDGPUMFMAScaleFormats,
+             I32EnumCase<format.AsmName, format.Value>)>;
 
 def ROCDL_WMMAMatrixScale : ROCDL_I32Enum<"WMMAMatrixScale",
     "matrix scale row selector",

@@ -101,13 +101,12 @@ def NVVMMemorySpaceAttr :
   ]>;
 
 // Attrs describing the scope of the Memory Operation
-def MemScopeKindCTA      : I32EnumAttrCase<"CTA", 0, "cta">;
-def MemScopeKindCluster  : I32EnumAttrCase<"CLUSTER", 1, "cluster">;
-def MemScopeKindGPU      : I32EnumAttrCase<"GPU", 2, "gpu">;
-def MemScopeKindSYS      : I32EnumAttrCase<"SYS", 3, "sys">;
+defvar MemScopeKindCases =
+    !foreach(scope, NVVMMemScopes,
+             I32EnumAttrCase<scope.Name, scope.Value, scope.AsmName>);
 
 def MemScopeKind : I32EnumAttr<"MemScopeKind", "NVVM Memory Scope kind",
-  [MemScopeKindCTA, MemScopeKindCluster, MemScopeKindGPU, MemScopeKindSYS]> {
+  MemScopeKindCases> {
   let genSpecializedAttr = 0;
   let cppNamespace = "::mlir::NVVM";
 }

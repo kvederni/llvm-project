@@ -33,6 +33,7 @@ enum class FPOp;
 namespace nvvm {
 
 #define GET_TMAReductionOp_DECL
+#define GET_MemScope_DECL
 #include "llvm/IR/NVVMEnums.inc"
 
 LLVM_ABI StringRef getTMAReductionOpName(TMAReductionOp Op);
@@ -79,27 +80,8 @@ inline StringRef getTMAValidateDataPatternName(TMAValidateDataPattern Pattern) {
   llvm_unreachable("invalid TMA validate data pattern");
 }
 
-// Scope of the memory ordering semantics.
-enum class MemScope : uint8_t {
-  CTA = 0,
-  CLUSTER = 1,
-  GPU = 2,
-  SYS = 3,
-};
-
-inline StringRef getMemScopeName(MemScope Scope) {
-  switch (Scope) {
-  case MemScope::CTA:
-    return "cta";
-  case MemScope::CLUSTER:
-    return "cluster";
-  case MemScope::GPU:
-    return "gpu";
-  case MemScope::SYS:
-    return "sys";
-  }
-  llvm_unreachable("invalid memory scope");
-}
+// MemScope, the scope of the memory ordering semantics, is generated above.
+LLVM_ABI StringRef getMemScopeName(MemScope Scope);
 
 // Eviction priorities applicable for prefetch and applypriority intrinsics.
 enum class EvictPolicyType : uint8_t {
@@ -720,20 +702,9 @@ inline APFloat::roundingMode GetRoundingModeFromImmArg(const Value *ImmArgVal) {
       cast<ConstantInt>(ImmArgVal)->getSExtValue());
 }
 
-inline StringRef GetRoundingModeName(APFloat::roundingMode RM) {
-  switch (RM) {
-  case APFloat::rmNearestTiesToEven:
-    return "rn";
-  case APFloat::rmTowardZero:
-    return "rz";
-  case APFloat::rmTowardNegative:
-    return "rm";
-  case APFloat::rmTowardPositive:
-    return "rp";
-  default:
-    return "";
-  }
-}
+// Return the PTX spelling of a rounding mode accepted by the `rnd` immediate of
+// NVVM floating-point intrinsics, or an empty string for other modes.
+LLVM_ABI StringRef GetRoundingModeName(APFloat::roundingMode RM);
 
 inline bool FPArithShouldFTZ(Intrinsic::ID IntrinsicID) {
   switch (IntrinsicID) {
