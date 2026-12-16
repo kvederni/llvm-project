@@ -200,6 +200,11 @@ inline unsigned getHoldCntWidth(unsigned VersionMajor, unsigned VersionMinor) {
 /// \returns HoldCnt bit shift
 inline unsigned getHoldCntBitShift() { return 7; }
 
+struct MFMAScaleFormatInfo {
+  uint64_t Value;
+  uint8_t NumRegs;
+};
+
 } // end anonymous namespace
 
 namespace llvm {
@@ -669,20 +674,13 @@ bool getHasMatrixScale(unsigned Opc) {
   return Info && Info->HasMatrixScale;
 }
 
-uint8_t mfmaScaleF8F6F4FormatToNumRegs(unsigned EncodingVal) {
-  switch (EncodingVal) {
-  case MFMAScaleFormats::FP6_E2M3:
-  case MFMAScaleFormats::FP6_E3M2:
-    return 6;
-  case MFMAScaleFormats::FP4_E2M1:
-    return 4;
-  case MFMAScaleFormats::FP8_E4M3:
-  case MFMAScaleFormats::FP8_E5M2:
-  default:
-    return 8;
-  }
+#define GET_MFMAScaleFormatTable_IMPL
+#include "llvm/IR/AMDGPUEnums.inc"
 
-  llvm_unreachable("covered switch over mfma scale formats");
+uint8_t mfmaScaleF8F6F4FormatToNumRegs(unsigned EncodingVal) {
+  // Unknown formats use the register count of the 8-bit formats.
+  const MFMAScaleFormatInfo *Info = lookupMFMAScaleFormat(EncodingVal);
+  return Info ? Info->NumRegs : 8;
 }
 
 const MFMA_F8F6F4_Info *getMFMA_F8F6F4_WithFormatArgs(unsigned CBSZ,

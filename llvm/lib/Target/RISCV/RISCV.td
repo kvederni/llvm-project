@@ -27,6 +27,12 @@ include "RISCVProfiles.td"
 include "RISCVSystemOperands.td"
 
 //===----------------------------------------------------------------------===//
+// Enums generated into RISCVGenSearchableTables.inc.
+//===----------------------------------------------------------------------===//
+
+include "RISCVEnums.td"
+
+//===----------------------------------------------------------------------===//
 // Registers, calling conventions, instruction descriptions.
 //===----------------------------------------------------------------------===//
 

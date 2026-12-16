@@ -33,6 +33,37 @@ namespace RISCVInsnOpcode {
 #include "RISCVGenSearchableTables.inc"
 } // namespace RISCVInsnOpcode
 
+namespace {
+struct RoundingModeInfo {
+  uint64_t Value;
+  StringTable::Offset AsmName;
+};
+} // namespace
+
+namespace RISCVFPRndMode {
+#define GET_RoundingModeTable_IMPL
+#include "RISCVGenSearchableTables.inc"
+
+StringRef roundingModeToString(RoundingMode RndMode) {
+  const RoundingModeInfo *Info = lookupRoundingMode(RndMode);
+  if (!Info)
+    llvm_unreachable("Unknown floating point rounding mode");
+  return getRoundingModeInfoStr(Info->AsmName);
+}
+
+RoundingMode stringToRoundingMode(StringRef Str) {
+  // The index compares mnemonics case-insensitively.
+  const RoundingModeInfo *Info = lookupRoundingModeByAsmName(Str);
+  if (!Info || getRoundingModeInfoStr(Info->AsmName) != Str)
+    return Invalid;
+  return static_cast<RoundingMode>(Info->Value);
+}
+
+bool isValidRoundingMode(unsigned Mode) {
+  return lookupRoundingMode(Mode) != nullptr;
+}
+} // namespace RISCVFPRndMode
+
 namespace RISCVVInversePseudosTable {
 using namespace RISCV;
 #define GET_RISCVVInversePseudosTable_IMPL

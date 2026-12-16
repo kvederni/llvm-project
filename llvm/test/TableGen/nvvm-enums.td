@@ -1,5 +1,9 @@
 // RUN: llvm-tblgen -gen-searchable-tables -DLLVM_ENUMS_GEN -I %p/../../include %s \
 // RUN:   | FileCheck %s --check-prefixes=ENUM,TABLE
+// RUN: llvm-tblgen -gen-searchable-tables -DLLVM_ENUMS_GEN -I %p/../../include %s \
+// RUN:   | FileCheck %s --check-prefix=MEMSCOPE
+// RUN: llvm-tblgen -gen-searchable-tables -DLLVM_ENUMS_GEN -I %p/../../include %s \
+// RUN:   | FileCheck %s --check-prefix=FPRND
 // RUN: llvm-tblgen -print-records -I %p/../../include %s \
 // RUN:   | FileCheck %s --check-prefix=RECORDS
 
@@ -51,10 +55,41 @@ include "llvm/IR/NVVMEnums.td"
 // TABLE: KeyType Key = {AsmName.upper()};
 // TABLE: return &TMAReductionOpTable[Idx->_index];
 
-// The shared case list is ordered by value, not by record name.
+// NVVM memory scopes: an enum and a table of spellings.
+// MEMSCOPE-LABEL: #ifdef GET_MemScope_DECL
+// MEMSCOPE-NEXT: enum class MemScope : uint8_t {
+// MEMSCOPE-NEXT:   CTA = 0,
+// MEMSCOPE-NEXT:   CLUSTER = 1,
+// MEMSCOPE-NEXT:   GPU = 2,
+// MEMSCOPE-NEXT:   SYS = 3,
+// MEMSCOPE-NEXT: };
+// MEMSCOPE-LABEL: #ifdef GET_MemScopeTable_IMPL
+// MEMSCOPE: constexpr MemScopeInfo MemScopeTable[] = {
+// MEMSCOPE-NEXT: { 0x0, {{[0-9]+}} /* "cta" */ },
+// MEMSCOPE-NEXT: { 0x1, {{[0-9]+}} /* "cluster" */ },
+// MEMSCOPE-NEXT: { 0x2, {{[0-9]+}} /* "gpu" */ },
+// MEMSCOPE-NEXT: { 0x3, {{[0-9]+}} /* "sys" */ },
+// MEMSCOPE: const MemScopeInfo *lookupMemScope(uint64_t Value) {
+
+// NVVM rounding modes: a table keyed by llvm::RoundingMode values, without a
+// generated enum.
+// FPRND-NOT: enum {{.*}}FPRoundingMode
+// FPRND-LABEL: #ifdef GET_FPRoundingModeTable_IMPL
+// FPRND: constexpr FPRoundingModeInfo FPRoundingModeTable[] = {
+// FPRND-NEXT: { 0x0, {{[0-9]+}} /* "rz" */ },
+// FPRND-NEXT: { 0x1, {{[0-9]+}} /* "rn" */ },
+// FPRND-NEXT: { 0x2, {{[0-9]+}} /* "rp" */ },
+// FPRND-NEXT: { 0x3, {{[0-9]+}} /* "rm" */ },
+// FPRND: const FPRoundingModeInfo *lookupFPRoundingMode(uint64_t Value) {
+
+// The shared case lists are ordered by value, not by record name.
 def TMAReductionOpOrder { list<string> Names = !foreach(op, NVVMTMAReductionOps, op.Name); }
+def MemScopeOrder { list<string> Names = !foreach(scope, NVVMMemScopes, scope.Name); }
 
 // RECORDS-NOT: GenericEnum
+// RECORDS-LABEL: def MemScopeOrder {
+// RECORDS-NEXT: list<string> Names = ["CTA", "CLUSTER", "GPU", "SYS"];
+
 // RECORDS-LABEL: def NVVMTMARedOpAdd {
 // RECORDS: string Name = "ADD";
 // RECORDS-NEXT: bits<64> Value =

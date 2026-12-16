@@ -40,6 +40,8 @@ llvm_tablegen(R600GenSubtargetInfo.inc -gen-subtarget)
 set(LLVM_TARGET_DEFINITIONS AMDGPUOptions.td)
 llvm_tablegen(AMDGPUOptions.inc -gen-opt-parser-defs)
 
+# SIDefines.h includes enums generated from llvm/IR/AMDGPUEnums.td.
+list(APPEND LLVM_COMMON_DEPENDS llvm_enums_gen)
 add_public_tablegen_target(AMDGPUCommonTableGen)
 
 add_llvm_target(AMDGPUCodeGen

@@ -413,3 +413,15 @@ TEST_F(AMDGPUTestBase, TestGetNamedOperandIdx) {
     }
   }
 }
+
+TEST(AMDGPUBaseInfo, MFMAScaleFormatNumRegs) {
+  using namespace AMDGPU::MFMAScaleFormats;
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(FP8_E4M3), 8);
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(FP8_E5M2), 8);
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(FP6_E2M3), 6);
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(FP6_E3M2), 6);
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(FP4_E2M1), 4);
+  // Unknown formats use the register count of the 8-bit formats.
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(5), 8);
+  EXPECT_EQ(AMDGPU::mfmaScaleF8F6F4FormatToNumRegs(~0u), 8);
+}

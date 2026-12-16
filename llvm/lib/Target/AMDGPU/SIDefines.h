@@ -1382,14 +1382,9 @@ enum Offset_COV5 : unsigned {
 
 namespace MFMAScaleFormats {
 // Enum value used in cbsz/blgp for F8F6F4 MFMA operations to select the matrix
-// format.
-enum MFMAScaleFormats {
-  FP8_E4M3 = 0,
-  FP8_E5M2 = 1,
-  FP6_E2M3 = 2,
-  FP6_E3M2 = 3,
-  FP4_E2M1 = 4
-};
+// format. Generated from llvm/IR/AMDGPUEnums.td.
+#define GET_MFMAScaleFormats_DECL
+#include "llvm/IR/AMDGPUEnums.inc"
 } // namespace MFMAScaleFormats
 
 namespace VirtRegFlag {

@@ -35,6 +35,8 @@ add_public_tablegen_target(intrinsics_gen)
 # the .td file; other includers (intrinsics, MLIR) only see the records.
 set(TABLEGEN_OUTPUT)
 set(LLVM_TABLEGEN_PROJECT LLVM)
+set(LLVM_TARGET_DEFINITIONS AMDGPUEnums.td)
+llvm_tablegen(AMDGPUEnums.inc -gen-searchable-tables -DLLVM_ENUMS_GEN)
 set(LLVM_TARGET_DEFINITIONS NVVMEnums.td)
 llvm_tablegen(NVVMEnums.inc -gen-searchable-tables -DLLVM_ENUMS_GEN)
 add_public_tablegen_target(llvm_enums_gen)
